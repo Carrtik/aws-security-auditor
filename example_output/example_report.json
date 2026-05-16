@@ -1,0 +1,213 @@
+{
+  "report_metadata": {
+    "generated_at": "2025-05-16T12:00:00Z",
+    "scan_start": "2025-05-16T11:59:05Z",
+    "scan_end": "2025-05-16T12:00:00Z",
+    "duration_seconds": 55.3,
+    "account_id": "123456789012",
+    "account_arn": "arn:aws:iam::123456789012:user/audit-runner",
+    "tool": "aws-security-auditor",
+    "version": "1.0.0"
+  },
+  "summary": {
+    "total_findings": 12,
+    "by_severity": {
+      "CRITICAL": 3,
+      "HIGH": 4,
+      "MEDIUM": 3,
+      "LOW": 2
+    },
+    "by_kill_chain_phase": {
+      "Initial Access": 5,
+      "Defense Evasion": 3,
+      "Privilege Escalation": 1,
+      "Credential Access": 2,
+      "Impact": 1
+    },
+    "by_check_id": {
+      "S3-001": 2,
+      "S3-003": 1,
+      "IAM-001": 1,
+      "IAM-004": 2,
+      "IAM-005": 1,
+      "IAM-006": 1,
+      "SG-002": 2,
+      "CT-002": 1,
+      "CT-006": 1
+    }
+  },
+  "findings": [
+    {
+      "check_id": "S3-001",
+      "title": "S3 Bucket Has No Public Access Block Configuration",
+      "description": "Bucket 'my-app-assets' has no public access block configuration and may be publicly accessible.",
+      "severity": "CRITICAL",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::S3::Bucket",
+      "resource_id": "my-app-assets",
+      "region": "us-east-1",
+      "recommendation": "Configure all public access block settings to prevent accidental exposure.",
+      "metadata": {}
+    },
+    {
+      "check_id": "IAM-001",
+      "title": "Root Account MFA Not Enabled",
+      "description": "The AWS root account does not have MFA enabled. Root compromise gives unrestricted access to all resources.",
+      "severity": "CRITICAL",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::IAM::RootAccount",
+      "resource_id": "root",
+      "region": "global",
+      "recommendation": "Enable hardware MFA on the root account immediately. Store the device securely and avoid using root for daily tasks.",
+      "metadata": {}
+    },
+    {
+      "check_id": "IAM-006",
+      "title": "Customer-Managed Policy Grants Full Admin (Action:* Resource:*)",
+      "description": "Policy 'PowerUserCustomPolicy' contains a statement granting Action:* on Resource:*, equivalent to AdministratorAccess.",
+      "severity": "CRITICAL",
+      "kill_chain_phase": "Privilege Escalation",
+      "resource_type": "AWS::IAM::Policy",
+      "resource_id": "arn:aws:iam::123456789012:policy/PowerUserCustomPolicy",
+      "region": "global",
+      "recommendation": "Apply least privilege. Replace wildcards with the minimum set of actions and specific resource ARNs required for the use case.",
+      "metadata": {
+        "policy_name": "PowerUserCustomPolicy",
+        "policy_arn": "arn:aws:iam::123456789012:policy/PowerUserCustomPolicy"
+      }
+    },
+    {
+      "check_id": "SG-002",
+      "title": "Security Group Exposes SSH (port 22) to Internet",
+      "description": "Security group 'launch-wizard-1' (sg-0a1b2c3d4e5f67890) allows inbound SSH traffic on port 22 from 0.0.0.0/0.",
+      "severity": "CRITICAL",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::EC2::SecurityGroup",
+      "resource_id": "sg-0a1b2c3d4e5f67890",
+      "region": "us-east-1",
+      "recommendation": "Restrict SSH (port 22) to specific trusted IP ranges. For administrative ports (SSH/RDP), use a VPN or bastion host instead.",
+      "metadata": {
+        "sg_name": "launch-wizard-1",
+        "vpc_id": "vpc-0123456789abcdef0",
+        "port": 22,
+        "service": "SSH",
+        "cidrs": ["0.0.0.0/0"],
+        "protocol": "tcp"
+      }
+    },
+    {
+      "check_id": "S3-001",
+      "title": "S3 Bucket Public Access Not Fully Blocked",
+      "description": "Bucket 'dev-data-lake' has public access block partially disabled: BlockPublicPolicy, RestrictPublicBuckets.",
+      "severity": "HIGH",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::S3::Bucket",
+      "resource_id": "dev-data-lake",
+      "region": "us-west-2",
+      "recommendation": "Enable all four public access block settings: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.",
+      "metadata": {
+        "public_access_block": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": false,
+          "RestrictPublicBuckets": false
+        },
+        "disabled_settings": ["BlockPublicPolicy", "RestrictPublicBuckets"]
+      }
+    },
+    {
+      "check_id": "IAM-004",
+      "title": "IAM User Console Access Without MFA",
+      "description": "User 'dev-alice' has console (password) access but no MFA device configured. A leaked password gives immediate account access.",
+      "severity": "HIGH",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::IAM::User",
+      "resource_id": "arn:aws:iam::123456789012:user/dev-alice",
+      "region": "global",
+      "recommendation": "Require MFA for all console users. Use an IAM policy condition (aws:MultiFactorAuthPresent) to enforce this.",
+      "metadata": { "username": "dev-alice" }
+    },
+    {
+      "check_id": "IAM-004",
+      "title": "IAM User Console Access Without MFA",
+      "description": "User 'ci-runner' has console (password) access but no MFA device configured. A leaked password gives immediate account access.",
+      "severity": "HIGH",
+      "kill_chain_phase": "Initial Access",
+      "resource_type": "AWS::IAM::User",
+      "resource_id": "arn:aws:iam::123456789012:user/ci-runner",
+      "region": "global",
+      "recommendation": "Require MFA for all console users. Use an IAM policy condition (aws:MultiFactorAuthPresent) to enforce this.",
+      "metadata": { "username": "ci-runner" }
+    },
+    {
+      "check_id": "CT-002",
+      "title": "CloudTrail Trail Logging Is Disabled",
+      "description": "Trail 'management-events' exists but logging is currently stopped. API activity is not being recorded.",
+      "severity": "HIGH",
+      "kill_chain_phase": "Defense Evasion",
+      "resource_type": "AWS::CloudTrail::Trail",
+      "resource_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/management-events",
+      "region": "us-east-1",
+      "recommendation": "Re-enable logging for this trail and investigate why it was stopped.",
+      "metadata": { "trail_name": "management-events", "latest_delivery_error": "" }
+    },
+    {
+      "check_id": "IAM-005",
+      "title": "IAM Access Key Older Than 90 Days",
+      "description": "User 'deploy-bot' has active access key 'AKIAIOSFODNN7EXAMPLE' that is 187 days old. Long-lived credentials increase breach risk.",
+      "severity": "MEDIUM",
+      "kill_chain_phase": "Credential Access",
+      "resource_type": "AWS::IAM::AccessKey",
+      "resource_id": "AKIAIOSFODNN7EXAMPLE",
+      "region": "global",
+      "recommendation": "Rotate access keys every 90 days. Prefer IAM roles over long-lived access keys where possible.",
+      "metadata": {
+        "username": "deploy-bot",
+        "key_id": "AKIAIOSFODNN7EXAMPLE",
+        "age_days": 187
+      }
+    },
+    {
+      "check_id": "S3-003",
+      "title": "S3 Bucket Default Encryption Disabled",
+      "description": "Bucket 'old-backups-2022' does not have server-side encryption enabled by default.",
+      "severity": "MEDIUM",
+      "kill_chain_phase": "Impact",
+      "resource_type": "AWS::S3::Bucket",
+      "resource_id": "old-backups-2022",
+      "region": "us-east-1",
+      "recommendation": "Enable default encryption using SSE-S3 (AES-256) or SSE-KMS.",
+      "metadata": {}
+    },
+    {
+      "check_id": "IAM-003",
+      "title": "IAM Password Policy Does Not Meet Security Standards",
+      "description": "The account password policy has 3 weaknesses: minimum length is 8 (required >= 14); symbols not required; password rotation not enabled.",
+      "severity": "MEDIUM",
+      "kill_chain_phase": "Credential Access",
+      "resource_type": "AWS::IAM::PasswordPolicy",
+      "resource_id": "password-policy",
+      "region": "global",
+      "recommendation": "Set minimum length >= 14, require uppercase/lowercase/numbers/symbols, enable password rotation (max age <= 90 days), prevent reuse of last 24 passwords.",
+      "metadata": {
+        "issues": [
+          "minimum length is 8 (required >= 14)",
+          "symbols not required",
+          "password rotation not enabled"
+        ]
+      }
+    },
+    {
+      "check_id": "CT-006",
+      "title": "No Active Multi-Region CloudTrail Trail",
+      "description": "No active multi-region trail was found. API activity in other AWS regions may not be captured.",
+      "severity": "HIGH",
+      "kill_chain_phase": "Defense Evasion",
+      "resource_type": "AWS::CloudTrail::Trail",
+      "resource_id": "global",
+      "region": "us-east-1",
+      "recommendation": "Enable at least one multi-region trail with IsMultiRegionTrail=true to capture API activity across all regions and global services like IAM and STS.",
+      "metadata": {}
+    }
+  ]
+}
